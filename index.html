@@ -256,8 +256,8 @@
   header h1 { font-size: 13px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
   header .hright { justify-self: end; display: flex; align-items: center; gap: 22px; }
   header #counter { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #faq-open, #contact-open { pointer-events: auto; background: none; border: 0; border-bottom: 1.5px solid var(--accent); padding: 4px 1px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg); cursor: pointer; }
-  #faq-open:hover, #contact-open:hover { color: var(--accent); }
+  #about-open, #faq-open, #contact-open { pointer-events: auto; background: none; border: 0; border-bottom: 1.5px solid var(--accent); padding: 4px 1px; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg); cursor: pointer; }
+  #about-open:hover, #faq-open:hover, #contact-open:hover { color: var(--accent); }
 
   /* The shelf: full-bleed so the cards run edge to edge */
   .stage {
@@ -370,7 +370,7 @@
     header .brand { grid-column: 2; grid-row: 1; font-size: 1.35rem; white-space: nowrap; }
     header h1 { grid-column: 2; grid-row: 2; font-size: 10px; letter-spacing: .2em; white-space: nowrap; }
     header .hright { grid-column: 3; grid-row: 1 / span 2; align-self: center; justify-self: end; white-space: nowrap; flex-direction: column; align-items: flex-end; gap: 5px; }
-    #faq-open, #contact-open { font-size: 11px; }
+    #about-open, #faq-open, #contact-open { font-size: 11px; }
     header .hright { gap: 3px; }
     .stage { top: 74px; bottom: 96px; }   /* cards are centered in the space between header and bar */
     /* End-of-row text: its own full slide past either end (no card), with a glass blinking arrow to scroll on */
@@ -434,7 +434,7 @@
     header h1 { font-size: 12px; }
     header #counter { font-size: 15px; }
     header .hright { flex-direction: row; align-items: center; gap: 22px; }
-    #faq-open, #contact-open { font-size: 12px; }
+    #about-open, #faq-open, #contact-open { font-size: 12px; }
     .stage { top: 100px; bottom: 140px; }
     .bar { left: 50%; right: auto; transform: translateX(-50%); width: min(460px, calc(100vw - 48px)); bottom: 28px; padding: 9px; }
     .bar a { min-height: 58px; font-size: 18px; }
@@ -506,8 +506,17 @@
   .tt-face.ig .tt-logo svg { filter: drop-shadow(-2px -1px 0 #f9a03f) drop-shadow(2px 1px 0 #8a2be2); }
   .tt-face.ig h3 { text-shadow: -2px -1px 0 rgba(249,160,63,.9), 2px 1px 0 rgba(188,24,136,.9); }
   .tt-face.ig .tt-go { background: linear-gradient(90deg, #f58529, #dd2a7b 55%, #8134af); color: #fff; box-shadow: 0 0 calc(var(--cw) * .07) rgba(221,42,123,.75); }
-  /* Readable by search engines and screen readers, not shown on the carousel itself */
-  .seo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
+  /* About popup: same box and scrollbar as the FAQ */
+  .about-body { color: #3a3a3f; font-size: .98rem; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+  .about-body h3 { font-size: 1.02rem; line-height: 1.3; color: #101010; margin: 1.1rem 0 .4rem; }
+  .about-body h3:first-child { margin-top: 0; }
+  .about-body p { margin: .4rem 0; }
+  .about-body ul { margin: .4rem 0; padding-left: 1.2rem; }
+  .about-body a { color: inherit; text-decoration: underline; text-decoration-color: #ff5a3c; text-underline-offset: 3px; }
+  /* Portrait phones and tablets: About sits top-left so the right-hand stack doesn't grow into the cards */
+  @media (max-width: 700px) and (orientation: portrait), (orientation: portrait) and (max-width: 1100px) {
+    header #about-open { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+  }
 </style>
 <link rel="stylesheet" href="assets/calendar.css?v=6">
 </head>
@@ -516,7 +525,7 @@
 <header>
   <span class="brand">OC Bot Shows</span>
   <h1>Elevate Your Experience</h1>
-  <div class="hright"><button type="button" id="faq-open" aria-haspopup="dialog">FAQ</button><button type="button" id="contact-open" aria-haspopup="dialog">Contact</button><span id="counter"></span></div>
+  <div class="hright"><button type="button" id="about-open" aria-haspopup="dialog">About</button><button type="button" id="faq-open" aria-haspopup="dialog">FAQ</button><button type="button" id="contact-open" aria-haspopup="dialog">Contact</button><span id="counter"></span></div>
 </header>
 
 <main class="stage" id="stage" aria-label="Website carousel"></main>
@@ -543,8 +552,11 @@
 
 <script src="assets/calendar.js?v=6"></script>
 
-<section class="seo" aria-label="About OC Bot Shows">
-<h2>LED robots, LED robot shows and LED performers for events in Orange County, Los Angeles and the Inland Empire</h2>
+<div class="calendar-overlay" id="about-overlay" aria-hidden="true">
+<div class="calendar-modal faq-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+<div class="calendar-modal-header"><h2 id="about-title">About OC Bot Shows</h2><button type="button" class="calendar-close" id="about-close" aria-label="Close">&times;</button></div>
+<div class="faq-list about-body">
+<h3>LED robots, LED robot shows and LED performers for events in Orange County, Los Angeles and the Inland Empire</h3>
 <p>OC Bot Shows brings illuminated LED robots and LED performers to your event, with LED robot shows for weddings, quinceañeras, corporate events and parties. The robots dance, interact with your guests and pose for photos. We serve Orange County, Los Angeles County and the Inland Empire in Southern California, including Anaheim, Santa Ana, Irvine, Los Angeles, Long Beach, West Covina, Riverside, San Bernardino and Ontario.</p>
 <h3>Events we perform at</h3>
 <ul><li>Weddings</li><li>Quinceañeras</li><li>Sweet 16s</li><li>Corporate events</li><li>Birthday parties</li><li>Concerts and all other types of events</li></ul>
@@ -555,7 +567,9 @@
 <h3>Book a show</h3>
 <p>Use the Inquire today button to pick a date and send your request. Email: <a href="mailto:ocbotshows@gmail.com">ocbotshows@gmail.com</a>. Text or call: <a href="tel:+19493950250">949-395-0250</a>.</p>
 <p>Follow OC Bot Shows on <a href="https://www.instagram.com/ocbotshows/">Instagram</a> and <a href="https://www.tiktok.com/@ocbotshows">TikTok</a>.</p>
-</section>
+</div>
+</div>
+</div>
 
 <div class="calendar-overlay" id="faq-overlay" aria-hidden="true">
 <div class="calendar-modal faq-modal" role="dialog" aria-modal="true" aria-labelledby="faq-title">
@@ -1165,6 +1179,16 @@ measure(); kick(); requestAnimationFrame(liveLoop);
   const ov = document.getElementById('contact-overlay'), openBtn = document.getElementById('contact-open'), closeBtn = document.getElementById('contact-close');
   const setOpen = on => { ov.classList.toggle('is-open', on); ov.setAttribute('aria-hidden', String(!on)); document.body.classList.toggle('modal-open', on); if (on) closeBtn.focus(); else openBtn.focus(); };
   openBtn.addEventListener('click', () => setOpen(true));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  ov.addEventListener('click', e => { if (e.target === ov) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('is-open')) setOpen(false); });
+})();
+
+/* About popup */
+(function () {
+  const ov = document.getElementById('about-overlay'), openBtn = document.getElementById('about-open'), closeBtn = document.getElementById('about-close');
+  const setOpen = on => { ov.classList.toggle('is-open', on); ov.setAttribute('aria-hidden', String(!on)); document.body.classList.toggle('modal-open', on); if (on) closeBtn.focus(); else openBtn.focus(); };
+  openBtn.addEventListener('click', () => { ov.querySelector('.about-body').scrollTop = 0; setOpen(true); });
   closeBtn.addEventListener('click', () => setOpen(false));
   ov.addEventListener('click', e => { if (e.target === ov) setOpen(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('is-open')) setOpen(false); });

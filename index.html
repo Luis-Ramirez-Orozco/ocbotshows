@@ -263,11 +263,8 @@
   .stage {
     position: absolute; inset: 56px 0 0 0; perspective: 2400px; perspective-origin: 50% 50%;
     overflow: hidden; cursor: grab; touch-action: pan-y;
-    /* silhouette outline so light cards never blend into the page */
-    filter: url(#card-outline);   /* black outline around solid parts only, so the soft card shadows stay soft */
   }
   .stage.dragging { cursor: grabbing; }
-  .stage.moving { filter: none; }
 
   /* Each cover is a thin 3D slab: front, back, and two edges (thickness --t).
      --eb / --ef are the edge background and text colors, set per site. */
@@ -276,14 +273,13 @@
     position: absolute; left: 50%; top: 47%;
     transform-style: preserve-3d; will-change: transform;
   }
-  .cover .front, .cover .back, .cover .side { position: absolute; backface-visibility: hidden; }
+  .cover .front, .cover .side { position: absolute; backface-visibility: hidden; }
   .cover .front {
     inset: 0; overflow: hidden; background: var(--eb); border-radius: var(--r);
     /* crisp rim + soft shadow so every card lifts off the background */
     box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 0 0 1px rgba(16,16,16,.55), 0 14px 34px rgba(16,16,16,.28);
     transform: translateZ(calc(var(--t) / 2));
   }
-  .cover .back { inset: 0; background: var(--eb); border-radius: var(--r); box-shadow: 0 0 0 1px rgba(16,16,16,.55); transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
   .cover .side {
     top: var(--r); bottom: var(--r); width: calc(var(--t) + 1px);   /* +1px: overlap the faces so no hairline seam shows */ background: var(--eb); color: var(--ef);
     box-shadow: inset 1.5px 0 0 #000, inset -1.5px 0 0 #000;   /* outline only the front and back rims */
@@ -320,14 +316,14 @@
 
   /* End-of-row panels: shown in the empty space when you scroll all the way to either end */
   .end {
-    position: absolute; top: 56px; bottom: 110px; width: min(46vw, 640px); z-index: 10; pointer-events: none;
+    position: absolute; top: 56px; bottom: 110px; width: min(640px, calc(50vw - var(--card-w, 0px) / 2 - clamp(24px, 4vw, 64px) - 28px)); z-index: 10; pointer-events: none;
     display: flex; flex-direction: column; justify-content: center; opacity: 0; visibility: hidden;
     font-family: "Arial Narrow", Impact, "Helvetica Neue", Arial, sans-serif; color: #101010;
   }
   .end-left { left: clamp(24px, 4vw, 64px); }
   .end-right { right: clamp(24px, 4vw, 64px); text-align: right; align-items: flex-end; }
   .end .eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
-  .end h2 { font-size: clamp(2.6rem, 6.4vw, 6.5rem); font-weight: 700; text-transform: uppercase; line-height: .95; letter-spacing: .01em; }
+  .end h2 { font-size: clamp(2rem, 4.4vw, 5.5rem); font-weight: 700; text-transform: uppercase; line-height: .95; letter-spacing: .01em; }
   .end h2 em { font-style: normal; color: var(--accent); }
   .end .lead { margin-top: 22px; max-width: 34ch; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; font-size: clamp(15px, 1.4vw, 19px); line-height: 1.5; color: #3a3a3f; }
   @media (max-width: 700px) { .end { width: 86vw; } .end h2 { font-size: 2.4rem; } }
@@ -472,6 +468,9 @@
   .send-choice-btn:hover small, .send-choice-btn:focus-visible small { color: rgba(255,255,255,.9); }
   .contact-social { margin: 1.1rem 0 0; font-weight: 700; text-align: center; }
   .contact-social a { display: inline-block; padding: .6rem .2rem; color: inherit; text-decoration: underline; text-decoration-color: #ff5a3c; text-underline-offset: 4px; }
+  .contact-social a span { margin-left: .35rem; }
+  .contact-social svg { width: 22px; height: 22px; vertical-align: -5px; }
+  .contact-social a + a { margin-left: 1rem; }
   .contact-note { margin: 1.1rem 0 0; font-size: .9rem; color: #77757a; text-align: center; }
   .contact-face {
     container-type: size; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
@@ -491,13 +490,28 @@
   .contact-link:hover small { color: rgba(255,255,255,.8); }
   /* Links only work once the card is opened and facing you; until then a tap just opens the card */
   .cover:not(.is-open) .contact-link { pointer-events: none; }
+  /* TikTok (first) and Instagram (last) cards: always face forward */
+  /* TikTok card: show photo, neon rim and a cyan / pink offset logo */
+  .tt-face { position: absolute; inset: 0; container-type: normal; color: #fff; background: #101010; }
+  .tt-face .tt-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tt-face::after { content: ""; position: absolute; inset: 0; border-radius: var(--r); box-shadow: inset 0 0 0 calc(var(--cw) * .012) #25f4ee, inset 0 0 calc(var(--cw) * .09) #fe2c55; background: linear-gradient(to bottom, rgba(8,4,16,.55), transparent 28%, transparent 45%, rgba(8,4,16,.94) 82%); }
+  .tt-body { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: calc(var(--cw) * .08); box-sizing: border-box; text-align: center; }
+  .tt-logo { display: flex; align-items: center; gap: calc(var(--cw) * .025); font-size: calc(var(--cw) * .1); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .tt-logo svg { width: calc(var(--cw) * .12); height: calc(var(--cw) * .12); filter: drop-shadow(-2px -1px 0 #25f4ee) drop-shadow(2px 1px 0 #fe2c55); }
+  .tt-body h3 { margin: auto 0 0; font-size: calc(var(--cw) * .165); line-height: .92; font-weight: 700; text-transform: uppercase; text-shadow: -2px -1px 0 rgba(37,244,238,.85), 2px 1px 0 rgba(254,44,85,.85); }
+  .tt-body p { margin: calc(var(--cw) * .035) 0 calc(var(--cw) * .055); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; font-size: calc(var(--cw) * .058); opacity: .95; }
+  .tt-go { white-space: nowrap; padding: calc(var(--cw) * .042) calc(var(--cw) * .08); border-radius: 999px; background: linear-gradient(90deg, #25f4ee, #fff 50%, #fe2c55); color: #101010; font-size: calc(var(--cw) * .062); font-weight: 700; box-shadow: 0 0 calc(var(--cw) * .07) rgba(254,44,85,.75); }
+  /* Instagram card: same layout, Instagram colours */
+  .tt-face.ig::after { box-shadow: inset 0 0 0 calc(var(--cw) * .012) #ee2a7b, inset 0 0 calc(var(--cw) * .09) #f9a03f; }
+  .tt-face.ig .tt-logo svg { filter: drop-shadow(-2px -1px 0 #f9a03f) drop-shadow(2px 1px 0 #8a2be2); }
+  .tt-face.ig h3 { text-shadow: -2px -1px 0 rgba(249,160,63,.9), 2px 1px 0 rgba(188,24,136,.9); }
+  .tt-face.ig .tt-go { background: linear-gradient(90deg, #f58529, #dd2a7b 55%, #8134af); color: #fff; box-shadow: 0 0 calc(var(--cw) * .07) rgba(221,42,123,.75); }
   /* Readable by search engines and screen readers, not shown on the carousel itself */
   .seo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); }
 </style>
 <link rel="stylesheet" href="assets/calendar.css?v=6">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="card-outline" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 20 -18" result="solid"/><feMorphology in="solid" operator="dilate" radius="1" result="grown"/><feMerge><feMergeNode in="grown"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>
 
 <header>
   <span class="brand">OC Bot Shows</span>
@@ -568,7 +582,7 @@
 <a class="send-choice-btn" href="mailto:ocbotshows@gmail.com"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Send Email</span><small>ocbotshows@gmail.com</small></a>
 <a class="send-choice-btn" href="sms:+19493950250"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/></svg><span>Send Text</span><small>949-395-0250</small></a>
 </div>
-<p class="contact-social">Follow us on <a href="https://www.instagram.com/ocbotshows/" target="_blank" rel="noopener">Instagram</a> and <a href="https://www.tiktok.com/@ocbotshows" target="_blank" rel="noopener">TikTok</a></p>
+<p class="contact-social">Follow us on <a href="https://www.instagram.com/ocbotshows/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a> <a href="https://www.tiktok.com/@ocbotshows" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.59-2.6c0-1.720 1.66-3.010 3.37-2.480V9.660c-3.45-.46-6.47 2.220-6.47 5.640 0 3.330 2.760 5.700 5.690 5.700 3.140 0 5.690-2.550 5.690-5.700V9.010a7.35 7.35 0 0 0 4.3 1.380V7.300s-1.880.09-3.240-1.480z"/></svg><span>TikTok</span></a></p>
 <p class="contact-note">Serving Orange County, Los Angeles County and the Inland Empire. Please allow up to 24 hours for a reply.</p>
 </div>
 </div>
@@ -708,13 +722,18 @@ if (!matchMedia('(max-width: 700px), (orientation: landscape) and (max-height: 5
   for (let k = SITES.length - 1; k >= 0; k--) if (SITES[k].contact) SITES.splice(k, 1);
 }
 
-/* Pick which cards show: 30 total, an even mix of videos and photos, in a random order each visit.
+/* Pick which cards show: 16 total, an even mix of videos and photos, in a random order each visit.
    Each browser remembers which cards it has already been shown, so repeat visits cycle through the
    unused ones first and only reshuffle once every card has had a turn. */
+// Social card photos and wording. These photos aren't dealt as regular cards too.
+const SOCIAL_FACE = {
+  TikTok: { cls: 'tk', photo: 'assets/img/IMG_3957.jpg', title: 'See the<br>bots move', go: '\u25B6 Watch now' },
+  Instagram: { cls: 'ig', photo: 'assets/img/IMG_0019.jpg', title: 'See the<br>party pics', go: 'View photos' },
+};
 (function pickCards() {
-  const PER_TYPE = 15;
+  const PER_TYPE = 8;
   const contact = SITES.filter(s => s.contact);
-  const pool = { Video: SITES.filter(s => s.tags === 'Video'), Photo: SITES.filter(s => s.tags === 'Photo') };
+  const pool = { Video: SITES.filter(s => s.tags === 'Video'), Photo: SITES.filter(s => s.tags === 'Photo' && !Object.values(SOCIAL_FACE).some(c => c.photo === s.image)) };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem('ocbs-seen') || '{}') || {}; } catch (e) {}
@@ -740,6 +759,13 @@ if (!matchMedia('(max-width: 700px), (orientation: landscape) and (max-height: 5
   SITES.push(...mixed, ...contact);                     // the phone-only Contact card stays on the end
 })();
 
+/* Social cards: TikTok opens the shelf, Instagram closes it. They never turn edge-on; a tap goes to the account. */
+const socialCard = (name, url, svg, edge) => ({ title: 'Follow OC Bot Shows on ' + name, social: name, url, svg, edge, edgeText: '#ffffff' });
+SITES.unshift(socialCard('TikTok', 'https://www.tiktok.com/@ocbotshows',
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.59-2.6c0-1.720 1.66-3.010 3.37-2.480V9.660c-3.45-.46-6.47 2.220-6.47 5.640 0 3.330 2.760 5.700 5.690 5.700 3.140 0 5.690-2.550 5.690-5.700V9.010a7.35 7.35 0 0 0 4.3 1.380V7.300s-1.880.09-3.240-1.480z"/></svg>', '#101010'));
+SITES.push(socialCard('Instagram', 'https://www.instagram.com/ocbotshows/',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" stroke="none"/></svg>', '#bc1888'));
+
 /* Tunables */
 /* Card size. Everything else (spacing, thickness, corner radius) scales with the card width. */
 const ASPECT = 9 / 16;        // card shape, width / height: 0.8 = 4:5 portrait, 1 = square, 9/16 = phone video, 16/9 = landscape video
@@ -757,6 +783,7 @@ const CORNER_STEPS = 5;    // segments used to wrap each rounded corner
 const THICKNESS = 0.035;    // card thickness, fraction of card width
 const EASE = 0.0085;       // per millisecond; frame-rate independent
 const DESIGN_W = 1280;     // recreations are laid out 1280px wide (height = 1280 / ASPECT) and scaled down
+const LOAD_AHEAD = 4;       // pictures start loading this many cards before they come on screen
 const VIDEO_RANGE = 2.5;   // videos play while the card is within this many cards of the center
 
 /* Sound: videos start muted-off; the speaker button in the bar switches it for the opened video */
@@ -801,7 +828,11 @@ const covers = SITES.map((s, i) => {
   el.style.setProperty('--ef', s.edgeText || '#fff');
 
   const front = document.createElement('div'); front.className = 'front';
-  if (s.contact) {
+  if (s.social) {
+    const c = SOCIAL_FACE[s.social];
+    front.innerHTML = '<div class="tt-face ' + c.cls + '"><img class="tt-bg" alt="" draggable="false" src="' + c.photo + '"><div class="tt-body"><span class="tt-logo">' + s.svg + s.social + '</span><h3>' + c.title + '</h3><p>@ocbotshows</p><span class="tt-go">' + c.go + '</span></div></div>';
+    el._social = s.url;
+  } else if (s.contact) {
     front.innerHTML = '<div class="contact-face"><span class="eyebrow">Let\u2019s talk</span><h3>Contact Us</h3><p>Questions, or ready to book your show? Reach out any time.</p>' +
       '<div class="contact-links"><a class="contact-link" href="mailto:ocbotshows@gmail.com">Email us<small>ocbotshows@gmail.com</small></a>' +
       '<a class="contact-link" href="sms:+19493950250">Text us<small>949-395-0250</small></a></div></div>';
@@ -831,12 +862,11 @@ const covers = SITES.map((s, i) => {
   const shade = document.createElement('div'); shade.className = 'shade';
   front.appendChild(shade);
 
-  const back = document.createElement('div'); back.className = 'back';
   const side = cls => { const d = document.createElement('div'); d.className = 'side ' + cls; return d; };
   el._corners = [];
   for (let k = 0; k < 4 * CORNER_STEPS; k++) { const c = document.createElement('div'); c.className = 'corner'; el._corners.push(c); }
   el._caps = [0, 1].map(() => { const c = document.createElement('div'); c.className = 'cap'; return c; });
-  el.append(front, back, side('l'), side('r'), ...el._corners, ...el._caps);
+  el.append(front, side('l'), side('r'), ...el._corners, ...el._caps);
   el._front = front; el._shade = shade;
 
   world.appendChild(el);
@@ -860,10 +890,12 @@ function measure() {
   const h = stage.clientHeight * (phone ? (landscapeMQ.matches ? 0.94 : tabletMQ.matches ? 0.82 : PHONE_CARD_HEIGHT) : CARD_HEIGHT);
   W = Math.min(h * ASPECT, stage.clientWidth * CARD_MAX_WIDTH);
   H = W / ASPECT;
+  document.documentElement.style.setProperty('--card-w', W + 'px');   // the desktop end text stays clear of the end cards
   openScale = phone ? (tabletMQ.matches ? Math.min(stage.clientWidth * 0.9 / W, stage.clientHeight * 0.92 / H) / (2400 / (2400 - W * 0.9)) : Math.max(1, Math.min(stage.clientWidth * 0.9 / W, stage.clientHeight * 0.92 / H))) : 1;   // tablets: the forward lift already magnifies the card, so leave room for it
   covers.forEach(el => {
     el.style.width = W + 'px'; el.style.height = H + 'px';
     el.style.marginLeft = -W / 2 + 'px'; el.style.marginTop = -H / 2 + 'px';
+    el.style.setProperty('--cw', W + 'px');
     el.style.setProperty('--t', W * THICKNESS + 'px');
     el.style.setProperty('--r', W * RADIUS + 'px');
     el.style.setProperty('--s', W / DESIGN_W);
@@ -914,10 +946,10 @@ document.getElementById('cueLeft').addEventListener('click', () => setTarget(las
 const endL = document.getElementById('endLeft'), endR = document.getElementById('endRight');
 let endStrength = 0;
 function endPanels(p) {
-  // Desktop: the panels fade in beside the cards over the last ~1.6 cards of travel.
+  // Desktop: the panels fade in beside the cards over the last 0.3 of a card, so the end card never slides under the text.
   // Phones: the text is its own slide past either end (pos -1 / last + 1) and the cards fade fully away.
   const ph = phoneMQ.matches;
-  const l = ph ? clamp(-p, 0, 1) : clamp(1 - p / 1.6, 0, 1), r = ph ? clamp(p - last, 0, 1) : clamp(1 - (last - p) / 1.6, 0, 1);
+  const l = ph ? clamp(-p, 0, 1) : clamp(1 - p / 0.3, 0, 1), r = ph ? clamp(p - last, 0, 1) : clamp(1 - (last - p) / 0.3, 0, 1);
   stage.style.opacity = ph ? 1 - Math.max(l, r) : '';
   endStrength = Math.max(l, r);   // activate() ignores taps on cards that have faded away
   endL.style.opacity = l; endL.style.visibility = l > 0.01 ? 'visible' : 'hidden'; endL.style.transform = `translateX(${(1 - l) * -40}px)`;
@@ -931,22 +963,28 @@ function layout(p) {
   const ph = phoneMQ.matches;
   const lift = ph ? stageOf(openT, 0, 0.3) : stageOf(openT, 0, 0.45), spread = ph ? stageOf(openT, 0.2, 0.6) : stageOf(openT, 0.1, 0.65), turn = ph ? stageOf(openT, 0.55, 1) : stageOf(openT, 0.3, 1);
   const liftPx = ph ? W * 0.9 : OPEN_LIFT;   // phone cards are small, so lift in proportion to the card
+  // Extra space between cards a and a + 1: whatever the centre gap isn't already giving them
+  const centreShift = d => { const n = Math.min(Math.abs(d), 1); return Math.sign(d) * n * n * (3 - 2 * n); };
+  const endRoom = a => W * (ph ? 0.08 + PHONE_CENTER_GAP * Math.max(0, 1 - (centreShift(a + 1 - p) - centreShift(a - p)))
+    : 0.44 + CENTER_GAP * Math.max(0, 1 - (centreShift(a + 1 - p) - centreShift(a - p))));   // the constant is the visible gap beside the social cards (desktop neighbours lean further in)
   covers.forEach((el, i) => {
     const d = i - p, ad = Math.abs(d);
+    if (el._load && ad <= visible + LOAD_AHEAD) { el._load(); el._load = null; }   // only cards on or near the screen load
     if (ad > visible) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
-    if (el.style.display === 'none') { el.style.display = ''; if (el._load) { el._load(); el._load = null; } }
+    if (el.style.display === 'none') el.style.display = '';
 
     const isOpen = i === openIdx && openT > 0.001;
-    // Perf: far cards are small and edge-on, so skip their 20 rounded-corner strips (fewer 3D layers to composite while scrolling)
-    // Perf: near cards get all 5 segments per rounded corner; farther (smaller, edge-on) cards get 3 of 5, which still reads as rounded
-    const cornerLevel = ad <= 4 || i === openIdx ? 2 : 1;
-    if (el._cornerLevel !== cornerLevel) { el._cornerLevel = cornerLevel; el._corners.forEach((c, n) => { c.style.display = cornerLevel === 2 || (n % CORNER_STEPS) % 2 === 0 ? '' : 'none'; }); }
-    const capsOn = ad <= 0.75 || i === openIdx;   // caps only on the card at center: on neighbours they would poke through the front of the card beside them
-    if (el._capsOn !== capsOn) { el._capsOn = capsOn; el._caps.forEach(c => { c.style.display = capsOn ? '' : 'none'; }); }
+    // Perf: rounded-corner strips and caps are the bulk of the 3D layers, so only the center and opened cards get them.
+    // (On neighbours the caps would also poke through the front of the card beside them.)
+    const trim = ad <= 0.75 || i === openIdx || !!el._social;
+    if (el._trim !== trim) { el._trim = trim; [...el._corners, ...el._caps].forEach(c => { c.style.display = trim ? '' : 'none'; }); }
     const near = Math.min(ad, 1), gap = near * near * (3 - 2 * near);   // smoothstep: the gap opens as a card nears center
     let x = d * W * pitch + Math.sign(d) * gap * W * (ph ? PHONE_CENTER_GAP : CENTER_GAP);
     let rot = (d < 0 ? 1 : -1) * angleAt(ad);        // left cards lean one way, right cards the other
     let z = 0;
+    // A forward-facing end card needs as much room as the centred one, even when it isn't at the center
+    x += (clamp(i, 0, 1) - clamp(p, 0, 1)) * endRoom(0) + (clamp(i - (last - 1), 0, 1) - clamp(p - (last - 1), 0, 1)) * endRoom(last - 1);
+    if (el._social) rot = 0;
     if (isOpen) {
       // Blend the lean direction smoothly through center so scrolling either way is continuous
       // Lean direction: a hard left/right choice while still edge-on (so it stays edge-on at the center),
@@ -958,7 +996,8 @@ function layout(p) {
 
     const y = 0;
     el.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${rot}deg)` + (isOpen && openScale !== 1 ? ` scale(${1 + (openScale - 1) * turn})` : '');
-    el._shade.style.opacity = isOpen ? 0 : Math.min(ad, 5) * 0.05;
+    const shade = isOpen ? 0 : Math.round(Math.min(ad, 5) * 5) / 100;   // 0.01 steps, written only on change, to avoid repaints
+    if (el._shadeVal !== shade) { el._shadeVal = shade; el._shade.style.opacity = shade; }
     const facing = isOpen && openT > 0.85; if (el._facing !== facing) { el._facing = facing; el.classList.toggle('is-open', facing); }
     if (el._badge) el._badge.style.opacity = isOpen ? 1 - openT : 1;
 
@@ -984,7 +1023,6 @@ function setBar(i) {
 /* Movement loop: eases `pos` toward `target`, only runs while moving */
 function frame(now) {
   raf = 0;
-  stage.classList.add('moving');   // outline filter is too heavy to redraw every frame: it's off while cards glide and back on once they settle
   const dt = Math.min(now - (lastT || now - 16), 48);
   lastT = now;
   pos += (target - pos) * (1 - Math.exp(-EASE * dt * 2.4));
@@ -998,7 +1036,7 @@ function frame(now) {
   layout(pos);
   const i = clamp(Math.round(pos), 0, last);
   if (i !== index) { index = i; setBar(i); }
-  if (pos !== target || openT !== openGoal || openIdx !== wantOpen) raf = requestAnimationFrame(frame); else { lastT = 0; stage.classList.remove('moving'); }
+  if (pos !== target || openT !== openGoal || openIdx !== wantOpen) raf = requestAnimationFrame(frame); else lastT = 0;
 }
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 function setTarget(v) { target = clamp(v, lo, hi); kick(); }
@@ -1069,7 +1107,8 @@ addEventListener('keydown', e => {
   else if (k === 'Escape') close();
   else if (k === 'Enter' || k === ' ') {
     e.preventDefault();
-    if (wantOpen === index && open > .9) close();
+    if (covers[index]._social) activate(index);
+    else if (wantOpen === index && open > .9) close();
     else { wantOpen = index; kick(); }
   }
 });
@@ -1080,6 +1119,12 @@ function activate(i) {
   if (phoneMQ.matches && endStrength > 0.6) return;   // text slide showing: the hidden cards aren't tappable
   lastActivate = performance.now();
   wheelLocked = true;
+  if (covers[i]._social) {   // already facing you: centred tap visits the account, otherwise bring it to the center
+    close();
+    if (Math.abs(pos - i) < 0.5) window.open(covers[i]._social, '_blank', 'noopener');
+    setTarget(i);
+    return;
+  }
   if (wantOpen === i && open > .9) close();
   else { wantOpen = i; setTarget(i); }
 }
@@ -1113,17 +1158,6 @@ addEventListener('pointerup', () => {
 });
 
 addEventListener('resize', () => { measure(); layout(pos); });
-// Load and decode covers one at a time while the browser is idle, so scrolling never waits on an image
-(function preloadCovers() {
-  let n = 0;
-  const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
-  (function step() {
-    while (n < covers.length && !covers[n]._load) n++;
-    if (n >= covers.length) return;
-    const el = covers[n++]; el._load(); el._load = null;
-    idle(step);
-  })();
-})();
 measure(); kick(); requestAnimationFrame(liveLoop);
 
 /* Contact popup */
